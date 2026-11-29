@@ -58,6 +58,17 @@ fn strings(value: Option<&Value>) -> Option<BTreeSet<String>> {
         .collect()
 }
 
+/// An absent list is empty; a list holding anything but strings is an error, not an empty list.
+fn optional_strings(doc: &Value, key: &str, errors: &mut Vec<String>) -> BTreeSet<String> {
+    let Some(value) = doc.get(key) else {
+        return BTreeSet::new();
+    };
+    strings(Some(value)).unwrap_or_else(|| {
+        errors.push(format!("`{key}` must be an array of strings"));
+        BTreeSet::new()
+    })
+}
+
 fn non_empty(value: Option<&Value>) -> bool {
     value.and_then(Value::as_str).is_some_and(|s| !s.is_empty())
 }
@@ -74,8 +85,8 @@ pub fn validate_declared_profile(profile: &Value, fixture: &Value) -> Result<(),
         errors.push("fixture profile identity/version does not match its profile".into());
     }
 
-    let vocabulary = strings(profile.get("vocabulary")).unwrap_or_default();
-    let used = strings(fixture.get("uses")).unwrap_or_default();
+    let vocabulary = optional_strings(profile, "vocabulary", &mut errors);
+    let used = optional_strings(fixture, "uses", &mut errors);
     for missing in vocabulary.difference(&used) {
         errors.push(format!(
             "fixture does not use declared vocabulary `{missing}`"
@@ -85,8 +96,8 @@ pub fn validate_declared_profile(profile: &Value, fixture: &Value) -> Result<(),
         errors.push(format!("fixture uses undeclared vocabulary `{unknown}`"));
     }
 
-    let required = strings(profile.get("required_semantics")).unwrap_or_default();
-    let demonstrated = strings(fixture.get("demonstrates")).unwrap_or_default();
+    let required = optional_strings(profile, "required_semantics", &mut errors);
+    let demonstrated = optional_strings(fixture, "demonstrates", &mut errors);
     for missing in required.difference(&demonstrated) {
         errors.push(format!("fixture does not demonstrate `{missing}`"));
     }
