@@ -18,15 +18,23 @@ IDApTIK's `build.rs` looks under `EVIL_WEEVIL_ROOT`.
 Since then the kernel's `main` carries ABI 1.2 (evil-weevil #11, `0560b09`,
 "it models you"), and IDApTIK's runner needs it from `462af7c` on: a 1.1
 kernel does not export `ee_model_fingerprint`, and the runner will not link.
-The commands above clone `main`, so they build 1.2 unchanged. They were not
-re-run for this page at those commits.
+The commands below fetch the three commits that `real-chain.yml` pins:
+enaction-engine `11bd247`, evil-weevil `bffcbe3` (ABI 1.2) and IDApTIK
+`9a89fcb`. All three speak kernel contract 2.0: the runner emits
+`enaction-runner-output/2` and the validator reads it. Move these commits
+only together with the pins in `real-chain.yml`.
 
 [source,bash]
 ----
 mkdir -p ~/weevil && cd ~/weevil
-git clone --depth 1 https://github.com/catachresis-colloquium/enaction-engine
-git clone --depth 1 https://github.com/catachresis-colloquium/evil-weevil
-git clone --depth 1 https://github.com/catachresis-colloquium/IDApTIK
+fetch() {
+  git init -q "$1" &&
+  git -C "$1" fetch -q --depth 1 "https://github.com/catachresis-colloquium/$1" "$2" &&
+  git -C "$1" checkout -q FETCH_HEAD
+}
+fetch enaction-engine 11bd247b81dd336a5c153e588d99528002b321f3
+fetch evil-weevil     bffcbe35e2258408e1adb52d097303807cdb3c26
+fetch IDApTIK         9a89fcb0d7dc0d3f2080918def0dbcd4c1d04bf8
 
 # The validator.
 (cd enaction-engine && cargo build --locked -p enaction-contracts --bin enaction-validate)
@@ -201,8 +209,9 @@ debug and release. One of them,
 command for "the grudge" and requires its output to equal
 `tests/fixtures/weevil-corridor/the-grudge.report.golden.txt`, apart from
 the two header lines and the validation state. It reports 37
-commitment-override ticks (20..56). The test is not in CI, because CI builds
-no sibling binaries.
+commitment-override ticks (20..56). Since 2026-11-19 CI runs these tests too:
+`.github/workflows/real-chain.yml` builds the three binaries at pinned commits on every
+relevant pull request and push, and at the siblings' latest commits once a week.
 
 The file now holds 8 tests: three more for the slice 2 model scenarios
 (#113). The coordinator reports that all 8 passed on 2026-11-15 against the
