@@ -167,6 +167,15 @@ pub fn validate_declared_profile(profile: &Value, fixture: &Value) -> Result<(),
     }
 }
 
+/// Whether `version` is `1.y.z` with `y >= 1` (semver-compatible with 1.1.0).
+fn satisfies_1_1_0(version: &str) -> bool {
+    let mut parts = version.split('.').map(|part| part.parse::<u64>());
+    matches!(
+        (parts.next(), parts.next(), parts.next(), parts.next()),
+        (Some(Ok(1)), Some(Ok(minor)), Some(Ok(_)), None) if minor >= 1
+    )
+}
+
 /// Compile an IDApTIK UMS source into the game-owned v1 package envelope.
 ///
 /// `idaptik_root` is explicit so the compiler consumes the sibling game's
@@ -187,7 +196,18 @@ pub fn compile_idaptik(source_path: &Path, idaptik_root: &Path) -> Result<Value,
     // A source may ask for a generated building instead: the authoritative
     // scenario is then its base, and only the building's shape is generated.
     let scenario = match source.get("generate") {
-        Some(spec) => idaptik_building::generate(&scenario, spec).map_err(ProfileError::Invalid)?,
+        Some(spec) => {
+            // The generator emits `storeys` and `lifts`, which exist only from
+            // contract 1.1.0: refuse before generating, never label it older.
+            let version = contract.get("contract_version").and_then(Value::as_str);
+            if !version.is_some_and(satisfies_1_1_0) {
+                return Err(ProfileError::Invalid(vec![format!(
+                    "generate needs game contract 1.1.0 or a compatible later 1.x, found {}",
+                    version.unwrap_or("none")
+                )]));
+            }
+            idaptik_building::generate(&scenario, spec).map_err(ProfileError::Invalid)?
+        }
         None => scenario,
     };
 

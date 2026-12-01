@@ -38,14 +38,18 @@ on JSON alone, since UMS does not link the game runtime: it starts from the
 game's own canonical scenario, keeps its tuning and difficulty untouched, and
 from a seed lays out a ground floor (kitchen, hall, lobby with the lift, exit)
 and a first floor (office with the USB and vacuum, laundry with the chute,
-landing), with doors, cameras and an aligned shaft. Every output is checked
-against the game's rules before it is returned (`self_check`); 500 seeds are
-tested sound.
+landing), with doors, cameras and an aligned shaft. Every output passes
+a local consistency check (`self_check`, UMS's own restatement of some of the
+game's rules) before it is returned; 500 seeds are tested against it, on a
+minimal stand-in for the base scenario. Only the one checked-in source
+(`two-storey.ums.json`, seed 7) is compiled against the game's real
+scenario by the tests, and the game's own loader is not run on generated
+output by UMS's tests.
 
 `ums-profile compile-idaptik` runs the generator when the source carries a
 `generate` block; link:two-storey.ums.json[`two-storey.ums.json`] is the
 reference source. The game checks the compiled package in as
 `fixtures/ums/two-storey.idaptik-package.json` and plays routes through it.
 
-The generator is not yet declared in `descriptor.ncl`: that needs `nickel`
-and `just gen`, which were not available when it was written.
+The generator is declared in `descriptor.ncl` (and so in the reflected
+`descriptor.json`) beside `relational-edit-solver`.

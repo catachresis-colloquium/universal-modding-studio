@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //! Cases the checker accepted although it had not checked them.
 
+#[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::process::Command;
@@ -13,6 +14,7 @@ fn taxonomy_map() -> Value {
     serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 
+#[cfg(unix)]
 #[test]
 fn a_subfolder_that_cannot_be_read_fails_the_run() {
     let root = std::env::temp_dir().join(format!("ums-dlc-unreadable-{}", std::process::id()));
@@ -26,6 +28,13 @@ fn a_subfolder_that_cannot_be_read_fails_the_run() {
     .unwrap();
     std::fs::write(hidden.join("bad.json"), "{").unwrap();
     std::fs::set_permissions(&hidden, std::fs::Permissions::from_mode(0o000)).unwrap();
+    // Root ignores mode 000 and can still list the folder: nothing to test.
+    if std::fs::read_dir(&hidden).is_ok() {
+        std::fs::set_permissions(&hidden, std::fs::Permissions::from_mode(0o700)).unwrap();
+        std::fs::remove_dir_all(&root).unwrap();
+        eprintln!("skipped: the folder is still readable (running as root?)");
+        return;
+    }
 
     let out = Command::new(env!("CARGO_BIN_EXE_ums-dlc"))
         .arg("--root")
