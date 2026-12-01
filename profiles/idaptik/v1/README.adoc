@@ -28,3 +28,24 @@ replays the emitted edit script through the existing constraints. The profile
 owns the problem, validator, reproducible corpus and measured evidence. This
 is authoring placement, not runtime patrol routing or a new game package
 schema; the game-owned package contract does not yet carry these assignments.
+
+== Generated buildings
+
+link:generator/building.rs[`idaptik-two-storey-building@1`] generates a
+two-storey building with a lift between its storeys, for the game's
+`idaptik-package` contract 1.1.0 (which added `storeys` and `lifts`). It works
+on JSON alone, since UMS does not link the game runtime: it starts from the
+game's own canonical scenario, keeps its tuning and difficulty untouched, and
+from a seed lays out a ground floor (kitchen, hall, lobby with the lift, exit)
+and a first floor (office with the USB and vacuum, laundry with the chute,
+landing), with doors, cameras and an aligned shaft. Every output is checked
+against the game's rules before it is returned (`self_check`); 500 seeds are
+tested sound.
+
+`ums-profile compile-idaptik` runs the generator when the source carries a
+`generate` block; link:two-storey.ums.json[`two-storey.ums.json`] is the
+reference source. The game checks the compiled package in as
+`fixtures/ums/two-storey.idaptik-package.json` and plays routes through it.
+
+The generator is not yet declared in `descriptor.ncl`: that needs `nickel`
+and `just gen`, which were not available when it was written.

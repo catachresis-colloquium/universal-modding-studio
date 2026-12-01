@@ -14,6 +14,11 @@
 mod cytoville;
 pub use cytoville::compile as compile_cytoville;
 
+/// IDApTIK's two-storey building generator: profile-owned code, hosted here
+/// as the package compiler's generate step.
+#[path = "../../../profiles/idaptik/v1/generator/building.rs"]
+pub mod idaptik_building;
+
 use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
 use std::fmt;
@@ -179,6 +184,12 @@ pub fn compile_idaptik(source_path: &Path, idaptik_root: &Path) -> Result<Value,
         .ok_or_else(|| ProfileError::Invalid(vec!["contract.scenario_path is required".into()]))?;
     let contract = read_json(&idaptik_root.join(contract_rel))?;
     let scenario = read_json(&idaptik_root.join(scenario_rel))?;
+    // A source may ask for a generated building instead: the authoritative
+    // scenario is then its base, and only the building's shape is generated.
+    let scenario = match source.get("generate") {
+        Some(spec) => idaptik_building::generate(&scenario, spec).map_err(ProfileError::Invalid)?,
+        None => scenario,
+    };
 
     let mut errors = Vec::new();
     for (source_pointer, contract_field) in [
@@ -198,7 +209,7 @@ pub fn compile_idaptik(source_path: &Path, idaptik_root: &Path) -> Result<Value,
         errors.push("IDApTIK profile identity/version is incompatible".into());
     }
     if source.pointer("/package/scenario_id") != scenario.get("scenario_id") {
-        errors.push("package scenario_id does not match authoritative scenario".into());
+        errors.push("package scenario_id does not match the scenario it carries".into());
     }
     if scenario.get("format") != contract.get("scenario_format") {
         errors.push("authoritative scenario format does not match contract".into());

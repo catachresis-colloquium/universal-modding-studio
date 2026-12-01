@@ -75,5 +75,38 @@ fn idaptik_compiler_consumes_the_sibling_game_contract() {
     .expect("compile against game contract");
     assert_eq!(package["format"], "idaptik-package/v1");
     assert_eq!(package["scenario"]["scenario_id"], package["scenario_id"]);
-    assert_eq!(package["contract"]["version"], "1.0.0");
+    assert_eq!(package["contract"]["version"], "1.1.0");
+}
+
+#[test]
+fn idaptik_compiler_generates_a_two_storey_building_with_a_lift() {
+    let idaptik_root = match std::env::var_os("IDAPTIK_ROOT") {
+        Some(explicit) => PathBuf::from(explicit),
+        None => match root().parent() {
+            Some(meta) => meta.join("IDApTIK"),
+            None => panic!("UMS must have a meta-repos parent, or set IDAPTIK_ROOT"),
+        },
+    };
+    let source = root().join("profiles/idaptik/v1/two-storey.ums.json");
+    let package = compile_idaptik(&source, &idaptik_root).expect("compile two-storey");
+    let scenario = &package["scenario"];
+    assert_eq!(scenario["scenario_id"], package["scenario_id"]);
+    assert_eq!(scenario["storeys"].as_array().map(Vec::len), Some(2));
+    assert_eq!(
+        scenario["lifts"][0]["stops"].as_array().map(Vec::len),
+        Some(2)
+    );
+    // The game's own tuning travels with it untouched.
+    let base: Value = serde_json::from_str(
+        &fs::read_to_string(
+            idaptik_root.join("contracts/idaptik/v1/fixtures/ghost-lobby-scenario.json"),
+        )
+        .expect("base"),
+    )
+    .expect("base json");
+    assert_eq!(scenario["tuning"], base["tuning"]);
+    assert_eq!(scenario["difficulty"], base["difficulty"]);
+    // Deterministic: the same source compiles to the same bytes.
+    let again = compile_idaptik(&source, &idaptik_root).expect("compile again");
+    assert_eq!(package, again);
 }
