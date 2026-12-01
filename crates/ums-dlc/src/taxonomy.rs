@@ -42,7 +42,9 @@ pub fn check(doc: &Value) -> Vec<String> {
     let ums = &ums_ai_edit::vocab::DEVICE_KINDS;
     if !kinds.is_empty()
         && (kinds.len() != ums.len()
-            || ums.iter().any(|k| kinds.get(*k).and_then(Value::as_str) != Some(*k)))
+            || ums
+                .iter()
+                .any(|k| kinds.get(*k).and_then(Value::as_str) != Some(*k)))
     {
         errors.push("device-kinds must map exactly the UMS device kinds to themselves".into());
     }
@@ -139,9 +141,7 @@ pub fn check(doc: &Value) -> Vec<String> {
             ));
         }
         if let Some(s @ ("Iot" | "Isp" | "Service")) = segment {
-            errors.push(format!(
-                "zone-tier-bands[{i}].segment {s} is override-only"
-            ));
+            errors.push(format!("zone-tier-bands[{i}].segment {s} is override-only"));
         }
         if i == 0 && tier != 0 {
             errors.push("zone-tier-bands must start at min-tier 0 so every tier resolves".into());

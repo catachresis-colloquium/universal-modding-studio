@@ -19,15 +19,27 @@ fn a_subfolder_that_cannot_be_read_fails_the_run() {
     let hidden = root.join("dlc/hidden");
     std::fs::create_dir_all(&hidden).unwrap();
     std::fs::create_dir_all(root.join("schemas")).unwrap();
-    std::fs::write(root.join("schemas/taxonomy-map.json"), taxonomy_map().to_string()).unwrap();
+    std::fs::write(
+        root.join("schemas/taxonomy-map.json"),
+        taxonomy_map().to_string(),
+    )
+    .unwrap();
     std::fs::write(hidden.join("bad.json"), "{").unwrap();
-    std::fs::set_permissions(&hidden, std::fs::Permissions::from_mode(0)).unwrap();
+    std::fs::set_permissions(&hidden, std::fs::Permissions::from_mode(0o000)).unwrap();
 
-    let out = Command::new(env!("CARGO_BIN_EXE_ums-dlc")).arg("--root").arg(&root).output().unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_ums-dlc"))
+        .arg("--root")
+        .arg(&root)
+        .output()
+        .unwrap();
 
     std::fs::set_permissions(&hidden, std::fs::Permissions::from_mode(0o700)).unwrap();
     std::fs::remove_dir_all(&root).unwrap();
-    assert!(!out.status.success(), "{}", String::from_utf8_lossy(&out.stdout));
+    assert!(
+        !out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stdout)
+    );
     assert!(String::from_utf8_lossy(&out.stderr).contains("hidden"));
 }
 
@@ -37,7 +49,10 @@ fn the_device_map_must_be_complete_and_the_identity() {
     assert!(taxonomy::check(&good).is_empty());
 
     let mut partial = good.clone();
-    partial["device-kinds"].as_object_mut().unwrap().remove("Camera");
+    partial["device-kinds"]
+        .as_object_mut()
+        .unwrap()
+        .remove("Camera");
     assert!(!taxonomy::check(&partial).is_empty());
 
     let mut swapped = good;
