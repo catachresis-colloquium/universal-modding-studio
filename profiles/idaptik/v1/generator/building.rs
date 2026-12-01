@@ -41,6 +41,11 @@ pub const GENERATOR_VERSION: &str = "1";
 const GROUND_LO: f64 = 20.0;
 /// Clear world line between the two storeys' stretches.
 const STOREY_GAP: f64 = 400.0;
+/// How far from a lift stop the game lets you call the car (idaptik-core
+/// `LIFT_REACH`, inclusive). UMS does not link the game, so it is restated here.
+const LIFT_REACH: f64 = 24.0;
+/// The lobby planter's hiding radius.
+const PLANTER_RADIUS: f64 = 44.0;
 
 /// SplitMix64: small, fast, fully specified, and the same on every platform.
 struct Rng(u64);
@@ -158,6 +163,18 @@ pub fn generate(base: &Value, spec: &Value) -> Result<Value, Vec<String>> {
     // The lobby runs from the hall to past the shaft.
     let lobby_x = hall_end;
     let lobby_w = ((GROUND_LO + shaft) - lobby_x + rng.whole(60.0, 120.0)).max(150.0);
+    // The lobby planter goes on the hall side of the shaft when that side can
+    // hold it clear of the stop (its hiding radius must not touch the lift's
+    // reach); when the shaft stands too close to the hall, it goes beyond the
+    // shaft instead, in a lobby made 80 wider for it. Every other seed builds
+    // exactly what it built before.
+    let stop_x = GROUND_LO + shaft;
+    let planter_beyond = lobby_x + 40.0 >= stop_x - (PLANTER_RADIUS + LIFT_REACH);
+    let lobby_w = if planter_beyond {
+        lobby_w + 80.0
+    } else {
+        lobby_w
+    };
     let exit_x = lobby_x + lobby_w;
     let ground_hi = exit_x + exit_w;
     let up = ground_hi + STOREY_GAP;
@@ -297,11 +314,15 @@ pub fn generate(base: &Value, spec: &Value) -> Result<Value, Vec<String>> {
     hide_spots.push(spot(
         &mut rng, "wardrobe", "laundry", laundry_x, laundry_w, 58.0, "wardrobe",
     ));
-    // A planter in the lobby, on the hall side of the shaft, clear of it.
-    let planter_hi = (GROUND_LO + shaft - 80.0).max(lobby_x + 40.0);
+    // A planter in the lobby, clear of the shaft (see the lobby's width).
+    let planter_x = if planter_beyond {
+        rng.whole(stop_x + 80.0, lobby_x + lobby_w - 40.0)
+    } else {
+        rng.whole(lobby_x + 40.0, (stop_x - 80.0).max(lobby_x + 40.0))
+    };
     hide_spots.push(json!({
         "id": "planter", "room": "lobby",
-        "x": rng.whole(lobby_x + 40.0, planter_hi), "radius": 44.0, "label": "lobby planter",
+        "x": planter_x, "radius": PLANTER_RADIUS, "label": "lobby planter",
     }));
 
     // --- props and their spawn ranges ---------------------------------------
@@ -409,6 +430,25 @@ fn self_check(s: &Value) -> Vec<String> {
             problems.push(format!("hiding spot {} is outside its room", spot["id"]));
         }
     }
+    let stops: Vec<f64> = s["lifts"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .flat_map(|l| l["stops"].as_array().cloned().unwrap_or_default())
+        .filter_map(|st| num(&st, "x"))
+        .collect();
+    for spot in s["hide_spots"].as_array().into_iter().flatten() {
+        let (x, r) = (
+            num(spot, "x").unwrap_or(f64::NAN),
+            num(spot, "radius").unwrap_or(0.0),
+        );
+        if stops.iter().any(|stop| (x - stop).abs() <= r + LIFT_REACH) {
+            problems.push(format!(
+                "hiding spot {} reaches into a lift stop",
+                spot["id"]
+            ));
+        }
+    }
     for (prop, room) in [
         ("note", "kitchen"),
         ("usb", "office"),
@@ -470,6 +510,50 @@ mod tests {
                 "seed {seed}: the shaft is one vertical line"
             );
         }
+    }
+
+    /// The planter's hiding radius and the lift's reach never touch: standing
+    /// at the stop must not also hide you (98 of seeds 0..500 overlapped, and
+    /// 2 more touched at one point, before the planter could go beyond the
+    /// shaft).
+    #[test]
+    fn the_lobby_planter_is_clear_of_the_lift_on_every_seed() {
+        let mut crowded = Vec::new();
+        for seed in 0..500 {
+            let Ok(out) = generate(&base(), &spec(seed)) else {
+                crowded.push(seed);
+                continue;
+            };
+            let stop = out["lifts"][0]["stops"][0]["x"].as_f64().unwrap();
+            let planter = find(&out["hide_spots"], "planter").expect("a planter");
+            let (x, r) = (num(planter, "x").unwrap(), num(planter, "radius").unwrap());
+            // idaptik-core `LIFT_REACH` (24, inclusive), as the game checks it
+            if (x - stop).abs() <= r + 24.0 {
+                crowded.push(seed);
+            }
+        }
+        assert!(
+            crowded.is_empty(),
+            "{} seeds crowd the lift, first {:?}",
+            crowded.len(),
+            &crowded[..crowded.len().min(8)]
+        );
+    }
+
+    /// A seed whose hall side already held the planter clear builds what it
+    /// built before (seed 7 is the profile's fixture `two-storey.ums.json`).
+    #[test]
+    fn a_seed_with_room_on_the_hall_side_keeps_its_building() {
+        let out = generate(&base(), &spec(7)).expect("builds");
+        assert_eq!(out["lifts"][0]["stops"][0]["x"], json!(627.0));
+        assert_eq!(
+            find(&out["hide_spots"], "planter").map(|p| p["x"].clone()),
+            Some(json!(550.0))
+        );
+        assert_eq!(
+            find(&out["rooms"], "lobby").map(|r| r["w"].clone()),
+            Some(json!(192.0))
+        );
     }
 
     #[test]
