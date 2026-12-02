@@ -161,7 +161,10 @@ in
     "physical.blocks",
     "edit.replay",
   ],
-  generators = [{ id = "relational-edit-solver", version = "1" }],
+  generators = [
+    { id = "relational-edit-solver", version = "1" },
+    { id = "idaptik-two-storey-building", version = "1" },
+  ],
   importers = [{ id = "idaptik-level", format = "idaptik-level/1" }],
   exporters = [{ id = "idaptik-edit", format = "idaptik-edit/1" }],
   inspectors = [

@@ -14,6 +14,11 @@
 mod cytoville;
 pub use cytoville::compile as compile_cytoville;
 
+/// IDApTIK's two-storey building generator: profile-owned code, hosted here
+/// as the package compiler's generate step.
+#[path = "../../../profiles/idaptik/v1/generator/building.rs"]
+pub mod idaptik_building;
+
 use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
 use std::fmt;
@@ -58,6 +63,17 @@ fn strings(value: Option<&Value>) -> Option<BTreeSet<String>> {
         .collect()
 }
 
+/// An absent list is empty; a list holding anything but strings is an error, not an empty list.
+fn optional_strings(doc: &Value, key: &str, errors: &mut Vec<String>) -> BTreeSet<String> {
+    let Some(value) = doc.get(key) else {
+        return BTreeSet::new();
+    };
+    strings(Some(value)).unwrap_or_else(|| {
+        errors.push(format!("`{key}` must be an array of strings"));
+        BTreeSet::new()
+    })
+}
+
 fn non_empty(value: Option<&Value>) -> bool {
     value.and_then(Value::as_str).is_some_and(|s| !s.is_empty())
 }
@@ -74,8 +90,8 @@ pub fn validate_declared_profile(profile: &Value, fixture: &Value) -> Result<(),
         errors.push("fixture profile identity/version does not match its profile".into());
     }
 
-    let vocabulary = strings(profile.get("vocabulary")).unwrap_or_default();
-    let used = strings(fixture.get("uses")).unwrap_or_default();
+    let vocabulary = optional_strings(profile, "vocabulary", &mut errors);
+    let used = optional_strings(fixture, "uses", &mut errors);
     for missing in vocabulary.difference(&used) {
         errors.push(format!(
             "fixture does not use declared vocabulary `{missing}`"
@@ -85,8 +101,8 @@ pub fn validate_declared_profile(profile: &Value, fixture: &Value) -> Result<(),
         errors.push(format!("fixture uses undeclared vocabulary `{unknown}`"));
     }
 
-    let required = strings(profile.get("required_semantics")).unwrap_or_default();
-    let demonstrated = strings(fixture.get("demonstrates")).unwrap_or_default();
+    let required = optional_strings(profile, "required_semantics", &mut errors);
+    let demonstrated = optional_strings(fixture, "demonstrates", &mut errors);
     for missing in required.difference(&demonstrated) {
         errors.push(format!("fixture does not demonstrate `{missing}`"));
     }
@@ -151,6 +167,15 @@ pub fn validate_declared_profile(profile: &Value, fixture: &Value) -> Result<(),
     }
 }
 
+/// Whether `version` is `1.y.z` with `y >= 1` (semver-compatible with 1.1.0).
+fn satisfies_1_1_0(version: &str) -> bool {
+    let mut parts = version.split('.').map(|part| part.parse::<u64>());
+    matches!(
+        (parts.next(), parts.next(), parts.next(), parts.next()),
+        (Some(Ok(1)), Some(Ok(minor)), Some(Ok(_)), None) if minor >= 1
+    )
+}
+
 /// Compile an IDApTIK UMS source into the game-owned v1 package envelope.
 ///
 /// `idaptik_root` is explicit so the compiler consumes the sibling game's
@@ -168,6 +193,23 @@ pub fn compile_idaptik(source_path: &Path, idaptik_root: &Path) -> Result<Value,
         .ok_or_else(|| ProfileError::Invalid(vec!["contract.scenario_path is required".into()]))?;
     let contract = read_json(&idaptik_root.join(contract_rel))?;
     let scenario = read_json(&idaptik_root.join(scenario_rel))?;
+    // A source may ask for a generated building instead: the authoritative
+    // scenario is then its base, and only the building's shape is generated.
+    let scenario = match source.get("generate") {
+        Some(spec) => {
+            // The generator emits `storeys` and `lifts`, which exist only from
+            // contract 1.1.0: refuse before generating, never label it older.
+            let version = contract.get("contract_version").and_then(Value::as_str);
+            if !version.is_some_and(satisfies_1_1_0) {
+                return Err(ProfileError::Invalid(vec![format!(
+                    "generate needs game contract 1.1.0 or a compatible later 1.x, found {}",
+                    version.unwrap_or("none")
+                )]));
+            }
+            idaptik_building::generate(&scenario, spec).map_err(ProfileError::Invalid)?
+        }
+        None => scenario,
+    };
 
     let mut errors = Vec::new();
     for (source_pointer, contract_field) in [
@@ -187,7 +229,7 @@ pub fn compile_idaptik(source_path: &Path, idaptik_root: &Path) -> Result<Value,
         errors.push("IDApTIK profile identity/version is incompatible".into());
     }
     if source.pointer("/package/scenario_id") != scenario.get("scenario_id") {
-        errors.push("package scenario_id does not match authoritative scenario".into());
+        errors.push("package scenario_id does not match the scenario it carries".into());
     }
     if scenario.get("format") != contract.get("scenario_format") {
         errors.push("authoritative scenario format does not match contract".into());

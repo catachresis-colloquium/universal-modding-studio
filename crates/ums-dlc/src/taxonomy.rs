@@ -38,6 +38,17 @@ pub fn check(doc: &Value) -> Vec<String> {
         }
     };
 
+    // Every UMS device kind maps to itself (docs/adr/0002).
+    let ums = &ums_ai_edit::vocab::DEVICE_KINDS;
+    if !kinds.is_empty()
+        && (kinds.len() != ums.len()
+            || ums
+                .iter()
+                .any(|k| kinds.get(*k).and_then(Value::as_str) != Some(*k)))
+    {
+        errors.push("device-kinds must map exactly the UMS device kinds to themselves".into());
+    }
+
     // game-device-kinds: a non-repeating array of strings.
     let game_kinds: Vec<String> = match doc.get("game-device-kinds").and_then(|g| g.as_array()) {
         Some(a) if !a.is_empty() && a.iter().all(|v| v.is_string()) => {
@@ -128,6 +139,9 @@ pub fn check(doc: &Value) -> Vec<String> {
             errors.push(format!(
                 "zone-tier-bands[{i}].segment must be one of {segments:?}"
             ));
+        }
+        if let Some(s @ ("Iot" | "Isp" | "Service")) = segment {
+            errors.push(format!("zone-tier-bands[{i}].segment {s} is override-only"));
         }
         if i == 0 && tier != 0 {
             errors.push("zone-tier-bands must start at min-tier 0 so every tier resolves".into());

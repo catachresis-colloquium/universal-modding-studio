@@ -26,15 +26,26 @@ struct Cli {
 }
 
 /// Every .json under `dir`, sorted, so output order is deterministic.
-fn json_files(dir: &Path) -> Vec<PathBuf> {
+/// A folder or entry that cannot be listed is reported: it may hold invalid artifacts.
+fn json_files(dir: &Path, unread: &mut Vec<String>) -> Vec<PathBuf> {
     let mut found = Vec::new();
     let mut stack = vec![dir.to_path_buf()];
     while let Some(d) = stack.pop() {
-        let Ok(entries) = std::fs::read_dir(&d) else {
-            continue;
+        let entries = match std::fs::read_dir(&d) {
+            Ok(entries) => entries,
+            Err(e) => {
+                unread.push(format!("{}: {e}", d.display()));
+                continue;
+            }
         };
-        for entry in entries.flatten() {
-            let p = entry.path();
+        for entry in entries {
+            let p = match entry {
+                Ok(entry) => entry.path(),
+                Err(e) => {
+                    unread.push(format!("{}: {e}", d.display()));
+                    continue;
+                }
+            };
             if p.is_dir() {
                 stack.push(p);
             } else if p.extension().and_then(|e| e.to_str()) == Some("json") {
@@ -86,7 +97,13 @@ fn main() -> ExitCode {
         }
     }
 
-    for path in json_files(&dlc) {
+    let mut unread = Vec::new();
+    let paths = json_files(&dlc, &mut unread);
+    for what in &unread {
+        eprintln!("FAIL cannot list {what}");
+    }
+
+    for path in paths {
         let rel = path
             .strip_prefix(root)
             .unwrap_or(&path)
@@ -125,7 +142,7 @@ fn main() -> ExitCode {
     }
 
     println!("\n{checked} artifacts checked, {failures} invalid");
-    if failures > 0 {
+    if failures > 0 || !unread.is_empty() {
         ExitCode::FAILURE
     } else {
         ExitCode::SUCCESS

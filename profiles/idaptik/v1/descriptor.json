@@ -525,6 +525,10 @@
     {
       "id": "relational-edit-solver",
       "version": "1"
+    },
+    {
+      "id": "idaptik-two-storey-building",
+      "version": "1"
     }
   ],
   "guarantees": [
