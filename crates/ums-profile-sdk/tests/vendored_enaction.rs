@@ -8,7 +8,7 @@
 //! `vendor/enaction/conformance/mind/v2` is a byte copy of
 //! `conformance/mind/v2` from enaction-engine at the commit recorded in
 //! `vendor/enaction/conformance/PROVENANCE.json`: the kernel contract 2.0
-//! form (ADR-0030, a draft). Its traces are `enaction-mind-trace/1`, as
+//! form (ADR-0030, released). Its traces are `enaction-mind-trace/1`, as
 //! before; its paired runner output is `enaction-runner-output/2`.
 //!
 //! `vendor/enaction/conformance/mind/v1` is the 1.x form, a byte copy at the
