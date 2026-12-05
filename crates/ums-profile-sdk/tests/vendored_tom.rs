@@ -6,7 +6,7 @@
 //! `vendor/enaction/conformance/tom/v2` is a byte copy of
 //! `conformance/tom/v2` from enaction-engine at the commit recorded in
 //! `vendor/enaction/conformance/PROVENANCE.json`: the kernel contract 2.0
-//! form (ADR-0030, a draft), whose envelopes are
+//! form (ADR-0030, released), whose envelopes are
 //! `enaction-runner-output/2` and whose supersession links name their
 //! cause. The corpus pins the rule of CAC-KERNEL section 9, "Models are
 //! compared with minds" (ADR-0028): a model is compared with the modelled
@@ -195,6 +195,9 @@ fn the_provenance_names_the_upstream_commit_and_both_corpora() {
         .map(|entry| entry["path"].as_str().unwrap())
         .collect();
     assert_eq!(paths, ["conformance/tom/v2", "conformance/mind/v2"]);
+    // ADR-0030 stage C released contract 2.0 (enaction-engine 9f488ba).
+    assert_eq!(record["kernel_contract"], "2.0");
+    assert_eq!(record["kernel_contract_state"], "released");
 }
 
 #[test]

@@ -21,7 +21,7 @@
     },
     "runnerOutput": {
       "$ref": "#/$defs/document",
-      "description": "The {runner_output} file: an enaction-runner-output/1 envelope from a real runner. Its full schema belongs to Enaction (CAC-KERNEL section 9)."
+      "description": "The {runner_output} file: an enaction-runner-output/2 envelope (kernel contract 2.0) from a real runner. Its full schema belongs to Enaction (CAC-KERNEL section 9)."
     },
     "mindTrace": {
       "$ref": "#/$defs/document",

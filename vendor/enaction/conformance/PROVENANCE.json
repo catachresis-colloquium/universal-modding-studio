@@ -1,10 +1,10 @@
 {
   "repository": "https://github.com/catachresis-colloquium/enaction-engine",
-  "commit": "11bd247b81dd336a5c153e588d99528002b321f3",
+  "commit": "9f488ba405271f457727f9f5eda08b2174423d1c",
   "branch": "main",
-  "vendored_on": "2026-11-19",
+  "vendored_on": "2026-12-05",
   "kernel_contract": "2.0",
-  "kernel_contract_state": "draft",
+  "kernel_contract_state": "released",
   "corpora": [
     {
       "path": "conformance/tom/v2",
@@ -19,5 +19,5 @@
       "sha256sums_digest": "e0545aa17e9877b7b7559107629fc09b8546a865fd14835af8e46747c2183a60"
     }
   ],
-  "note": "Byte copies of conformance/tom/v2 and conformance/mind/v2 at this commit: the kernel contract 2.0 corpora of ADR-0030 (stage B, the typed supersession link). Contract 2.0 is a draft, so upstream may still change these bytes with no further bump, and nothing may be published as conforming to them. Each SHA256SUMS is upstream's own file; its digest is pinned here. The v1 corpora stay vendored beside them, frozen, with their own records (vendor/enaction/PROVENANCE.json for mind/v1, vendor/enaction/conformance/tom/PROVENANCE.json for tom/v1). Do not edit the vendored files: re-vendor from a new commit and update this record."
+  "note": "Byte copies of conformance/tom/v2 and conformance/mind/v2 at this commit, the release of kernel contract 2.0 (ADR-0030 stage C, enaction-engine #138). The bytes are unchanged from the stage B draft at 11bd247, where they were first vendored: both trees are identical at 11bd247, at this commit and at enaction-engine main d596a02. Contract 2.0 is released, so upstream changes to these bytes need a new contract version. Each SHA256SUMS is upstream's own file; its digest is pinned here. The v1 corpora stay vendored beside them, frozen, with their own records (vendor/enaction/PROVENANCE.json for mind/v1, vendor/enaction/conformance/tom/PROVENANCE.json for tom/v1). Do not edit the vendored files: re-vendor from a new commit and update this record."
 }

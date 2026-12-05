@@ -7,7 +7,8 @@
 # own file (--emit-epistemic PATH, optional --emit-mind-trace PATH), and
 # stdout is a human summary that names the paths, so stdout differs between
 # runs while the documents do not. --mode selects a deviation for a test:
-# same (default), vary-mind, tamper, skip-mind, nothing, big.
+# same (default), vary-mind, tamper, skip-mind, nothing, big. The runner
+# output is in the kernel contract 2.0 form (enaction-runner-output/2).
 # --log FILE appends the runner-output path to FILE.
 epi=""; mind=""; mode="same"; log=""
 while [ $# -gt 0 ]; do
@@ -26,7 +27,7 @@ printf 'kernel      : stub\n'
 if [ "$mode" = nothing ]; then exit 0; fi
 proposition="door is north"
 if [ "$mode" = tamper ]; then proposition="door is north TAMPERED"; fi
-printf '%s\n' '{"contract":"enaction-runner-output/1","package":{"beliefs":[{"bearer":"agent-a","belief_id":1,"confidence":{"belief":8000,"plausibility":9500},"proposition":"'"$proposition"'","source_events":[17],"status":"believed","valid_from":40}],"events":[{"confidence":9000,"event_id":17,"kind":"observation","observer":"agent-a","proposition":"door is north","provenance":{"origin":"sight"},"sequence":17,"subject":{"agent":"agent-a"},"tick":40}],"manifest":{"digest":"0000000000000000000000000000000000000000000000000000000000000000","guarantees":["esm/replay-deterministic"],"kernel_version":{"major":1,"minor":0},"migration_from":{"major":1,"minor":0},"profile":{"id":"stub/esm/v1","targets_kernel":{"major":1,"minor":0},"version":{"major":1,"minor":0}},"schema_version":{"major":1,"minor":0},"seed":{"fixed":7},"source":"stub"}},"world_truth":[]}' > "$epi"
+printf '%s\n' '{"contract":"enaction-runner-output/2","package":{"beliefs":[{"bearer":"agent-a","belief_id":1,"confidence":{"belief":8000,"plausibility":9500},"proposition":"'"$proposition"'","source_events":[17],"status":"believed","valid_from":40}],"events":[{"confidence":9000,"event_id":17,"kind":"observation","observer":"agent-a","proposition":"door is north","provenance":{"origin":"sight"},"sequence":17,"subject":{"agent":"agent-a"},"tick":40}],"manifest":{"digest":"0000000000000000000000000000000000000000000000000000000000000000","guarantees":["esm/replay-deterministic"],"kernel_version":{"major":2,"minor":0},"migration_from":{"major":1,"minor":0},"profile":{"id":"stub/esm/v1","targets_kernel":{"major":2,"minor":0},"version":{"major":1,"minor":0}},"schema_version":{"major":1,"minor":0},"seed":{"fixed":7},"source":"stub"}},"world_truth":[]}' > "$epi"
 printf 'wrote %s\n' "$epi"
 if [ "$mode" = big ]; then
   i=0

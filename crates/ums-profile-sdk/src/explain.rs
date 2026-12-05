@@ -6,8 +6,8 @@
 //! designer report.
 //!
 //! Both documents are read in the shapes Enaction defines for kernel
-//! contract 2.0 (CAC-KERNEL sections 9 and 10, enaction-engine ADR-0030, a
-//! draft) and that `conformance/tom/v2` and `conformance/mind/v2` pin, with
+//! contract 2.0 (CAC-KERNEL sections 9 and 10, enaction-engine ADR-0030,
+//! released) and that `conformance/tom/v2` and `conformance/mind/v2` pin, with
 //! unknown fields refused. The lens reads the runner output's `contract`
 //! tag before it decodes the body, and refuses any tag other than
 //! [`RUNNER_OUTPUT_CONTRACT`] for that alone, with one finding
