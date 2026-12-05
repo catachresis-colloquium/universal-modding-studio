@@ -25,9 +25,9 @@ if [ -n "$mind" ] && [ ! -r "$mind" ]; then printf 'enaction-validate: cannot re
 IFS= read -r envelope
 while IFS= read -r rest; do :; done
 case "$envelope" in
-  *'"contract":"enaction-runner-output/1"'*) ;;
-  *) printf '{"faults":[{"detail":"not an enaction-runner-output/1 envelope","path":"contract","rule":"UnknownField"}]}\n'
-     printf 'UnknownField\tcontract\tnot an enaction-runner-output/1 envelope\n' >&2
+  *'"contract":"enaction-runner-output/2"'*) ;;
+  *) printf '{"faults":[{"detail":"not an enaction-runner-output/2 envelope","path":"contract","rule":"UnknownField"}]}\n'
+     printf 'UnknownField\tcontract\tnot an enaction-runner-output/2 envelope\n' >&2
      exit 1 ;;
 esac
 case "$envelope" in

@@ -596,9 +596,9 @@ fn cli_preview_explain_prints_the_designer_report() {
         .args([
             "preview",
             "--runner",
-            fixture_path("runner-v2.sh").to_str().unwrap(),
+            stub("runner-deterministic.sh").to_str().unwrap(),
             "--validator",
-            stub("validator-accepts-any.sh").to_str().unwrap(),
+            stub("validator-accepts.sh").to_str().unwrap(),
             "--policies",
             stub("policies.json").to_str().unwrap(),
             "--runner-output-flag",
@@ -640,16 +640,17 @@ fn cli_preview_explain_prints_the_designer_report() {
 
 #[test]
 fn cli_preview_explain_refuses_a_v1_runner_output_visibly() {
-    // The preview stubs still emit enaction-runner-output/1. The preview
-    // itself passes (replay and validator stubs), and the lens then refuses
-    // the document for its tag, on stderr, with a failing exit status.
+    // runner-v1.sh emits a frozen enaction-runner-output/1 document. The
+    // preview itself passes (replay, and a validator stub that accepts any
+    // input), and the lens then refuses the document for its tag, on
+    // stderr, with a failing exit status.
     let output = Command::new(env!("CARGO_BIN_EXE_ums-profile"))
         .args([
             "preview",
             "--runner",
-            stub("runner-deterministic.sh").to_str().unwrap(),
+            fixture_path("runner-v1.sh").to_str().unwrap(),
             "--validator",
-            stub("validator-accepts.sh").to_str().unwrap(),
+            stub("validator-accepts-any.sh").to_str().unwrap(),
             "--policies",
             stub("policies.json").to_str().unwrap(),
             "--runner-output-flag",
