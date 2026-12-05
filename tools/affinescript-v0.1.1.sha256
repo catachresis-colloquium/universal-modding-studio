@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2025-2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+#
+# Digest of the AffineScript v0.1.1 Linux x86-64 release binary, from
+# https://github.com/hyperpolymath/affinescript/releases/tag/v0.1.1
+# Plan step 16 (docs/architecture/GAME-DESIGN-PREVIEW-PLAN.adoc): the dlc-vm
+# workflow refuses the binary unless it matches. Check with
+#   sha256sum --strict -c tools/affinescript-v0.1.1.sha256
+# from the directory holding the downloaded file.
+b8f2cab7380306ca07b9599d7fe2470328236e7287a51c78c3bbb5e973fef5dc  affinescript-linux-x64
