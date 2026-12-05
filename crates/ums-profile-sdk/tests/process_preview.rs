@@ -79,7 +79,7 @@ fn both_documents_are_paired_by_file_and_validated() {
     assert_eq!(response["validation"]["exit"], 0);
     assert_eq!(
         response["runnerOutput"]["document"]["contract"],
-        "enaction-runner-output/1"
+        "enaction-runner-output/2"
     );
     assert_eq!(
         response["mindTrace"]["document"]["contract"],
