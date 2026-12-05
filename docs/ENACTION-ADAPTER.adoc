@@ -106,7 +106,8 @@ Status:
 validator verdict and a designer report from `ums_profile_sdk::explain`. The
 lens reads one `enaction-runner-output/2` document and, when there is one,
 one `enaction-mind-trace/1` document, in the shapes of CAC-KERNEL sections 9
-and 10 for kernel contract 2.0 (enaction-engine ADR-0030, a draft), with
+and 10 for kernel contract 2.0 (enaction-engine ADR-0030, released at
+enaction-engine 9f488ba), with
 unknown members refused. A proposition is an opaque string; a belief has a
 `bearer`, optional `holders`, an interval `confidence`
 `{belief, plausibility}`, a lowercase status and an optional link
