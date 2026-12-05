@@ -95,7 +95,7 @@ fn idaptik_package_compiler_is_resolved_and_executed_through_the_sdk() {
 
     assert_eq!(package["format"], "idaptik-package/v1");
     assert_eq!(package["scenario"]["scenario_id"], package["scenario_id"]);
-    assert_eq!(package["contract"]["version"], "1.0.0");
+    assert_eq!(package["contract"]["version"], "1.1.0");
 }
 
 #[test]

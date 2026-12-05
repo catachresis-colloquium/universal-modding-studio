@@ -20,12 +20,9 @@ Since then the kernel's `main` carries ABI 1.2 (evil-weevil #11, `0560b09`,
 kernel does not export `ee_model_fingerprint`, and the runner will not link.
 The commands below fetch the three commits that `real-chain.yml` pins:
 enaction-engine `11bd247`, evil-weevil `bffcbe3` (ABI 1.2) and IDApTIK
-`9a89fcb`. These speak Enaction kernel contract 2.0: IDApTIK emits
-`enaction-runner-output/2` and the validator accepts only that. Do not mix
-them with older commits: enaction-engine `11bd247` refuses every document
-from an IDApTIK before `9a89fcb` (such as `802b009`), which emits `/1`. Move
-these commits only together with the pins in `real-chain.yml` and
-`vendor/idaptik/PROVENANCE.json`.
+`9a89fcb`. All three speak kernel contract 2.0: the runner emits
+`enaction-runner-output/2` and the validator reads it. Move these commits
+only together with the pins in `real-chain.yml`.
 
 [source,bash]
 ----

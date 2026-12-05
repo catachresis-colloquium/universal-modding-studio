@@ -6,7 +6,7 @@
   },
   "contract": {
     "id": "dev.metadatastician.idaptik.package",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "metadata_path": "contracts/idaptik/v1/contract.json",
     "scenario_path": "contracts/idaptik/v1/fixtures/ghost-lobby-scenario.json"
   },
